@@ -389,7 +389,7 @@ class VLLMModel(LightevalModel):
         if generate:
             sampling_params.n = num_samples
             sampling_params.max_tokens = max_new_tokens
-            sampling_params.stop = stop_tokens
+            sampling_params.stop = stop_tokens if isinstance(stop_tokens, list) else []
             sampling_params.logprobs = 1 if returns_logits else 0
             if num_samples > 1 and sampling_params.temperature == 0:
                 raise ValueError(
@@ -463,8 +463,8 @@ class VLLMModel(LightevalModel):
                     tokenized_continuations_batch.append(tokenized_continuation)
                     tokenized_contexts_batch.append(tokenized_context)
 
-            # Left truncate the inputs to the maximum length
-            inputs = [input[-self.max_length :] for input in inputs]
+            # Left truncate the inputs to the maximum length, reserving 1 token for loglikelihood computation
+            inputs = [input[-(self.max_length - 1) :] for input in inputs]
             outputs = self._generate(inputs, generate=False)
 
             flat_index = 0
